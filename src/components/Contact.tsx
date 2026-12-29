@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useScroll,
@@ -15,10 +15,84 @@ import { SectionHeader } from './SectionHeader';
 import { TiltCard, TiltLayer } from './TiltCard';
 import { useIsCompactViewport } from './useMobileViewport';
 
+type CopyStatus = 'idle' | 'copied' | 'error';
+
+/** Build an RFC 6068-safe mailto URL (keeps literal `@`, strips whitespace). */
+function buildMailtoHref(rawEmail: string): string {
+  const cleaned = rawEmail.trim();
+  if (!cleaned) return '';
+  const atIndex = cleaned.indexOf('@');
+  if (atIndex === -1) return `mailto:${encodeURIComponent(cleaned)}`;
+  const local = cleaned.slice(0, atIndex);
+  const domain = cleaned.slice(atIndex + 1);
+  return `mailto:${encodeURIComponent(local)}@${encodeURIComponent(domain)}`;
+}
+
+/**
+ * Copy text using the async Clipboard API when permitted, with a synchronous
+ * offscreen-textarea execCommand fallback for restricted/mobile contexts.
+ */
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (
+    typeof navigator !== 'undefined' &&
+    window.isSecureContext &&
+    typeof navigator.clipboard?.writeText === 'function'
+  ) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to legacy textarea fallback when permission is denied or blocked.
+    }
+  }
+
+  if (typeof document === 'undefined') return false;
+
+  const previousActive = document.activeElement as HTMLElement | null;
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.setAttribute('aria-hidden', 'true');
+  textarea.tabIndex = -1;
+  textarea.style.position = 'fixed';
+  textarea.style.top = '0';
+  textarea.style.left = '-9999px';
+  textarea.style.opacity = '0';
+  textarea.style.fontSize = '16px'; // Prevents iOS Safari zoom on focus.
+
+  try {
+    document.body.appendChild(textarea);
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    textarea.remove();
+    if (previousActive && typeof previousActive.focus === 'function') {
+      previousActive.focus({ preventScroll: true });
+    }
+  }
+}
+
 export function Contact() {
   const sectionRef = useRef<HTMLElement>(null);
+  const resetTimerRef = useRef<number | null>(null);
+  const copyingRef = useRef(false);
   const compact = useIsCompactViewport();
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
+
+  const emailAddress = SITE_DATA.contact.email.value.trim();
+  const mailtoHref = buildMailtoHref(emailAddress);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -27,13 +101,22 @@ export function Contact() {
   const watermarkY = useTransform(scrollYProgress, [0, 1], [-30, 44]);
 
   const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(SITE_DATA.contact.email.value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
+    if (copyingRef.current || copyStatus === 'copied') return;
+    copyingRef.current = true;
+
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
     }
+
+    const succeeded = await copyTextToClipboard(emailAddress);
+    copyingRef.current = false;
+    setCopyStatus(succeeded ? 'copied' : 'error');
+
+    resetTimerRef.current = window.setTimeout(() => {
+      setCopyStatus('idle');
+      resetTimerRef.current = null;
+    }, 2200);
   };
 
   return (
@@ -93,14 +176,16 @@ export function Contact() {
                   </div>
 
                   <p className="mt-5 break-all font-serif text-2xl font-medium tracking-tight text-white sm:text-3xl">
-                    {SITE_DATA.contact.email.value}
+                    {emailAddress}
                   </p>
                 </TiltLayer>
 
-                <TiltLayer depth={34} parallax={10}>
+                <TiltLayer depth={24} parallax={0}>
                   <div className="mt-8 flex flex-wrap gap-3">
                     <motion.a
-                      href={`mailto:${SITE_DATA.contact.email.value}`}
+                      href={mailtoHref}
+                      aria-label={`Send email to ${emailAddress}`}
+                      onPointerDown={(e) => e.stopPropagation()}
                       whileHover={{ y: -2, scale: 1.02 }}
                       whileTap={{ scale: 0.97 }}
                       transition={{
@@ -116,6 +201,15 @@ export function Contact() {
                     <motion.button
                       type="button"
                       onClick={handleCopyEmail}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      aria-label={
+                        copyStatus === 'copied'
+                          ? `${emailAddress} copied to clipboard`
+                          : copyStatus === 'error'
+                            ? `Could not copy ${emailAddress}`
+                            : `Copy email address ${emailAddress}`
+                      }
+                      aria-live="polite"
                       whileHover={{ y: -2 }}
                       whileTap={{ scale: 0.96 }}
                       transition={{
@@ -123,12 +217,17 @@ export function Contact() {
                         stiffness: 400,
                         damping: 24,
                       }}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/20"
+                      className="inline-flex min-w-[167px] cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/20"
                     >
-                      {copied ? (
+                      {copyStatus === 'copied' ? (
                         <>
                           <Check className="h-4 w-4 text-coral" />
-                          <span>Copied</span>
+                          <span>Copied!</span>
+                        </>
+                      ) : copyStatus === 'error' ? (
+                        <>
+                          <Copy className="h-4 w-4 text-coral" />
+                          <span>Copy failed</span>
                         </>
                       ) : (
                         <>
