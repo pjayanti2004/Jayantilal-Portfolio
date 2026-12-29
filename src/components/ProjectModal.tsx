@@ -324,6 +324,8 @@ export function ProjectModal({
   const showVideoSection = hasVideo || !project?.hideEmptyMedia;
   const showMediaJump = showScreenshotsSection || showVideoSection;
   const isCompactRowGallery = project?.id === 'raiyamail';
+  const isAutomationRowGallery = project?.id === 'social-media-automation';
+  const isHorizontalRowGallery = isCompactRowGallery || isAutomationRowGallery;
   const hasGroupedGallery = screenshots.some((s) => Boolean(s.group));
   const groupedScreenshots = useMemo(() => {
     if (!hasGroupedGallery) return [];
@@ -1551,13 +1553,15 @@ export function ProjectModal({
                         className={
                           isCompactRowGallery
                             ? 'mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pt-0.5 pb-2 [touch-action:pan-x_pan-y] lg:grid lg:grid-cols-5 lg:gap-2.5 lg:overflow-visible lg:pt-0 lg:pb-0'
-                            : `mt-4 grid grid-cols-1 gap-4 ${
-                                screenshots.length === 1
-                                  ? 'sm:grid-cols-1'
-                                  : screenshots.length === 2
-                                    ? 'sm:grid-cols-2'
-                                    : 'sm:grid-cols-2 lg:grid-cols-3'
-                              }`
+                            : isAutomationRowGallery
+                              ? 'mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pt-0.5 pb-2 [touch-action:pan-x_pan-y] sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pt-0 sm:pb-0'
+                              : `mt-4 grid grid-cols-1 gap-4 ${
+                                  screenshots.length === 1
+                                    ? 'sm:grid-cols-1'
+                                    : screenshots.length === 2
+                                      ? 'sm:grid-cols-2'
+                                      : 'sm:grid-cols-2 lg:grid-cols-3'
+                                }`
                         }
                       >
                         {screenshots.map((shot, idx) => (
@@ -1566,16 +1570,18 @@ export function ProjectModal({
                             className={
                               isCompactRowGallery
                                 ? 'w-[228px] shrink-0 snap-start sm:w-[216px] lg:w-auto lg:shrink'
-                                : 'h-full'
+                                : isAutomationRowGallery
+                                  ? 'w-[228px] shrink-0 snap-start sm:w-auto sm:shrink'
+                                  : 'h-full'
                             }
                           >
                             <TiltCard
-                              maxTilt={isCompactRowGallery ? 5 : 6}
+                              maxTilt={isHorizontalRowGallery ? 5 : 6}
                               perspective={850}
                               tone="light"
                               pressable
                               touchAction={
-                                isCompactRowGallery ? 'pan-x pan-y' : 'pan-y'
+                                isHorizontalRowGallery ? 'pan-x pan-y' : 'pan-y'
                               }
                             >
                               <button
@@ -1586,7 +1592,7 @@ export function ProjectModal({
                                   setLightboxIndex(idx);
                                 }}
                                 className={`group preserve-3d flex h-full w-full cursor-pointer flex-col overflow-hidden border border-line-strong bg-surface-soft text-left transition-colors duration-200 hover:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
-                                  isCompactRowGallery ? 'rounded-xl' : 'rounded-2xl'
+                                  isHorizontalRowGallery ? 'rounded-xl' : 'rounded-2xl'
                                 }`}
                                 aria-label={`Open full-screen view: ${shot.alt}`}
                               >
@@ -1594,7 +1600,9 @@ export function ProjectModal({
                                   className={`relative flex w-full items-center justify-center overflow-hidden bg-[#1e1e1e] ${
                                     isCompactRowGallery
                                       ? 'aspect-[1440/1000]'
-                                      : 'aspect-[16/10] p-2'
+                                      : isAutomationRowGallery
+                                        ? 'aspect-[16/10] p-1.5'
+                                        : 'aspect-[16/10] p-2'
                                   }`}
                                 >
                                   <img
@@ -1609,7 +1617,7 @@ export function ProjectModal({
                                   />
                                   <span
                                     className={`absolute inline-flex items-center justify-center rounded-full bg-surface/92 text-navy opacity-95 shadow-sm transition-colors group-hover:bg-cobalt group-hover:text-white group-hover:opacity-100 ${
-                                      isCompactRowGallery
+                                      isHorizontalRowGallery
                                         ? 'right-1.5 bottom-1.5 h-6 w-6'
                                         : 'right-2.5 bottom-2.5 h-7 w-7 opacity-90'
                                     }`}
@@ -1617,7 +1625,7 @@ export function ProjectModal({
                                   >
                                     <Maximize2
                                       className={
-                                        isCompactRowGallery ? 'h-3 w-3' : 'h-3.5 w-3.5'
+                                        isHorizontalRowGallery ? 'h-3 w-3' : 'h-3.5 w-3.5'
                                       }
                                     />
                                   </span>
@@ -1629,6 +1637,15 @@ export function ProjectModal({
                                         <p
                                           title={shot.caption}
                                           className="line-clamp-3 text-[10.5px] leading-[1.35] text-ink-muted"
+                                        >
+                                          {shot.caption}
+                                        </p>
+                                      </div>
+                                    ) : isAutomationRowGallery ? (
+                                      <div className="border-t border-line px-2.5 py-2 sm:px-3 sm:py-2.5">
+                                        <p
+                                          title={shot.caption}
+                                          className="line-clamp-2 text-[10.5px] leading-[1.35] text-ink-muted sm:line-clamp-none sm:text-xs sm:leading-relaxed"
                                         >
                                           {shot.caption}
                                         </p>
