@@ -79,6 +79,7 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 export function Contact() {
   const sectionRef = useRef<HTMLElement>(null);
   const resetTimerRef = useRef<number | null>(null);
+  const manualInputRef = useRef<HTMLInputElement>(null);
   const copyingRef = useRef(false);
   const compact = useIsCompactViewport();
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
@@ -93,6 +94,13 @@ export function Contact() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (copyStatus === 'error' && manualInputRef.current) {
+      manualInputRef.current.focus({ preventScroll: true });
+      manualInputRef.current.select();
+    }
+  }, [copyStatus]);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -113,10 +121,12 @@ export function Contact() {
     copyingRef.current = false;
     setCopyStatus(succeeded ? 'copied' : 'error');
 
-    resetTimerRef.current = window.setTimeout(() => {
-      setCopyStatus('idle');
-      resetTimerRef.current = null;
-    }, 2200);
+    if (succeeded) {
+      resetTimerRef.current = window.setTimeout(() => {
+        setCopyStatus('idle');
+        resetTimerRef.current = null;
+      }, 2200);
+    }
   };
 
   return (
@@ -180,8 +190,13 @@ export function Contact() {
                   </p>
                 </TiltLayer>
 
-                <TiltLayer depth={24} parallax={0}>
-                  <div className="mt-8 flex flex-wrap gap-3">
+                {/* Keep action controls on a flat 2D plane (outside preserve-3d/translateZ TiltLayer)
+                    to avoid Chromium's 3D hit-testing bug where ancestor DIVs intercept button clicks. */}
+                <div
+                  style={{ transformStyle: 'flat' }}
+                  className="relative z-10 mt-8"
+                >
+                  <div className="flex flex-wrap gap-3">
                     <motion.a
                       href={mailtoHref}
                       aria-label={`Send email to ${emailAddress}`}
@@ -206,7 +221,7 @@ export function Contact() {
                         copyStatus === 'copied'
                           ? `${emailAddress} copied to clipboard`
                           : copyStatus === 'error'
-                            ? `Could not copy ${emailAddress}`
+                            ? `Could not copy automatically. Select ${emailAddress} below to copy manually.`
                             : `Copy email address ${emailAddress}`
                       }
                       aria-live="polite"
@@ -237,7 +252,28 @@ export function Contact() {
                       )}
                     </motion.button>
                   </div>
-                </TiltLayer>
+
+                  {copyStatus === 'error' && (
+                    <div
+                      role="status"
+                      className="mt-3 flex flex-wrap items-center gap-2 text-xs text-bg/85"
+                    >
+                      <label htmlFor="manual-email-copy" className="shrink-0">
+                        Copy manually:
+                      </label>
+                      <input
+                        ref={manualInputRef}
+                        id="manual-email-copy"
+                        type="text"
+                        readOnly
+                        value={emailAddress}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        className="min-w-0 flex-1 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 font-mono text-xs text-white select-all selection:bg-bg selection:text-navy focus:border-coral focus:outline-none"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             </TiltCard>
           </motion.div>
