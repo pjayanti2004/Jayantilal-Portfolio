@@ -1488,7 +1488,7 @@ export function ProjectModal({
                                     </a>
                                   )}
                                 </div>
-                                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pt-0.5 pb-2">
+                                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pt-0.5 pb-2 [touch-action:pan-x_pan-y]">
                                   {grp.items.map(({ shot, index: idx }) => (
                                     <div
                                       key={shot.src}
@@ -1499,6 +1499,7 @@ export function ProjectModal({
                                         perspective={850}
                                         tone="light"
                                         pressable
+                                        touchAction="pan-x pan-y"
                                       >
                                         <button
                                           type="button"
@@ -1549,7 +1550,7 @@ export function ProjectModal({
                       <div
                         className={
                           isCompactRowGallery
-                            ? 'mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pt-0.5 pb-2 lg:grid lg:grid-cols-5 lg:gap-2.5 lg:overflow-visible lg:pt-0 lg:pb-0'
+                            ? 'mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pt-0.5 pb-2 [touch-action:pan-x_pan-y] lg:grid lg:grid-cols-5 lg:gap-2.5 lg:overflow-visible lg:pt-0 lg:pb-0'
                             : `mt-4 grid grid-cols-1 gap-4 ${
                                 screenshots.length === 1
                                   ? 'sm:grid-cols-1'
@@ -1573,6 +1574,9 @@ export function ProjectModal({
                               perspective={850}
                               tone="light"
                               pressable
+                              touchAction={
+                                isCompactRowGallery ? 'pan-x pan-y' : 'pan-y'
+                              }
                             >
                               <button
                                 type="button"

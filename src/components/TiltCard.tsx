@@ -93,6 +93,8 @@ export interface TiltCardProps {
   pressable?: boolean;
   /** Explicitly disable tilt interactions. */
   disabled?: boolean;
+  /** CSS touch-action applied to the tilt surface (default: 'pan-y'). Use 'pan-x pan-y' inside horizontal carousels. */
+  touchAction?: 'pan-y' | 'pan-x pan-y' | 'auto';
 }
 
 /**
@@ -113,6 +115,7 @@ export function TiltCard({
   tone = 'light',
   pressable = false,
   disabled = false,
+  touchAction = 'pan-y',
 }: TiltCardProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const canHover = useFinePointerHover();
@@ -220,12 +223,17 @@ export function TiltCard({
       updateFromClientPoint(event.clientX, event.clientY);
       return;
     }
-    // If finger moves predominantly vertically, treat as natural page scroll and release tilt smoothly.
+    // Release tilt smoothly whenever touch movement becomes a scroll/swipe gesture
+    // (vertical always; horizontal too when the card sits inside a pan-x carousel).
     const start = touchStartRef.current;
     if (!start || touchScrollingRef.current) return;
     const dx = Math.abs(event.clientX - start.x);
     const dy = Math.abs(event.clientY - start.y);
-    if (dy > 10 && dy > dx * 1.15) {
+    const allowHorizontalScroll = touchAction !== 'pan-y';
+    if (
+      (dy > 10 && dy > dx * 1.15) ||
+      (allowHorizontalScroll && dx > 10 && dx > dy * 1.15)
+    ) {
       touchScrollingRef.current = true;
       resetTilt();
       return;
@@ -262,7 +270,7 @@ export function TiltCard({
                   scale: liftScale,
                   boxShadow: shadowElevation ? dynamicShadow : undefined,
                   transformStyle: 'preserve-3d',
-                  touchAction: 'pan-y',
+                  touchAction,
                 }
               : {
                   boxShadow: shadowElevation
