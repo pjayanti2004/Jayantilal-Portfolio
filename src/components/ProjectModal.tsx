@@ -21,6 +21,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Cpu,
+  ExternalLink,
   FolderGit2,
   Image as ImageIcon,
   Layers,
@@ -829,6 +830,18 @@ export function ProjectModal({
                             d="M23 9L28.8 3.2M24.2 3.2H28.8v4.6"
                           />
                         </svg>
+                      </a>
+                    )}
+                    {project.id === 'raiyamail' && project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Open live demo"
+                        title="Open live demo"
+                        className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-navy transition-colors hover:bg-bg-alt hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt md:ml-1"
+                      >
+                        <ExternalLink className="h-[19px] w-[19px]" strokeWidth={2} aria-hidden="true" />
                       </a>
                     )}
                   </div>

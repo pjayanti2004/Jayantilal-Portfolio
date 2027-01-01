@@ -445,7 +445,7 @@ export const SITE_DATA = {
       summary:
         'A full-stack email outreach platform built during the SpeedTech.ai internship to organize campaigns, sequences, leads, inbox views, and outreach tracking.',
       overview:
-        'RaiyaMail is a full-stack email outreach platform built during the SpeedTech.ai internship as an internal build (not deployed to production; source repository is private). It brings campaign setup, multi-step follow-up sequences, lead management, inbox handling, and analytics views into one structured workspace.',
+        'RaiyaMail is a full-stack email outreach platform built during the SpeedTech.ai internship (source repository is private). It is now available as a publicly accessible, read-only demo deployment using synthetic sample data, with real email sending and production account operations disabled. It brings campaign setup, multi-step follow-up sequences, lead management, inbox handling, and analytics views into one structured workspace.',
       problemSolved:
         'Replaces scattered outreach tracking and manual follow-ups by organizing campaigns, multi-step sequences, lead records, and reply handling in one web application.',
       roleAndResponsibilities: [
@@ -479,7 +479,7 @@ export const SITE_DATA = {
         'AI-Powered Email Intelligence — integrates OpenAI-compatible generation for outreach copy alongside Gemini-based reply intent classification with fallback heuristics.',
         'Email Delivery & Inbox Processing — handles SMTP sending, IMAP sync, and email parsing with reply threading, bounce detection, and suppression handling.',
         'Campaign Automation — coordinates multi-step sequences with scheduling, follow-up delays, campaign status controls, and lead workflow integration.',
-        'Analytics & Tracking — tracks email opens, clicks, replies, and bounce statuses across campaigns (internal build, not deployed to production).',
+        'Analytics & Tracking — tracks email opens, clicks, replies, and bounce statuses across campaigns (public read-only demo uses synthetic sample data; real email sending and production account operations are disabled).',
       ],
       tags: [
         'React',
@@ -528,6 +528,7 @@ export const SITE_DATA = {
         },
       ],
       hideEmptyMedia: true,
+      liveUrl: 'https://cc306f05.raiyamail.pages.dev/',
     },
     {
       id: 'dubflow-ai',
