@@ -21,8 +21,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Cpu,
-  ExternalLink,
   FolderGit2,
+  Globe,
   Image as ImageIcon,
   Layers,
   Maximize2,
@@ -841,7 +841,7 @@ export function ProjectModal({
                         title="Open live demo"
                         className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-navy transition-colors hover:bg-bg-alt hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt md:ml-1"
                       >
-                        <ExternalLink className="h-[19px] w-[19px]" strokeWidth={2} aria-hidden="true" />
+                        <Globe className="h-[19px] w-[19px]" strokeWidth={2} aria-hidden="true" />
                       </a>
                     )}
                   </div>
