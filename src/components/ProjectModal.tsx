@@ -839,9 +839,14 @@ export function ProjectModal({
                         rel="noreferrer"
                         aria-label="Open live demo"
                         title="Open live demo"
-                        className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-navy transition-colors hover:bg-bg-alt hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt md:ml-1"
+                        className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-cobalt/30 bg-cobalt-soft/60 px-2.5 font-mono text-[10.5px] font-medium whitespace-nowrap text-navy transition-colors hover:border-cobalt hover:bg-cobalt hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt md:ml-1.5 md:px-3"
                       >
-                        <Globe className="h-[19px] w-[19px]" strokeWidth={2} aria-hidden="true" />
+                        <Globe
+                          className="h-3.5 w-3.5 shrink-0 text-cobalt transition-colors group-hover:text-white"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        <span>Live Demo</span>
                       </a>
                     )}
                   </div>
